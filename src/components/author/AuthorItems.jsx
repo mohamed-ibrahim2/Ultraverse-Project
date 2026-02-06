@@ -1,47 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import React from "react";
+import { Link } from "react-router-dom";
 
-const AuthorItems = () => {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const { authorId } = useParams();
-
-  useEffect(() => {
-    const fetchAuthorItems = async () => {
-      try {
-        const response = await fetch(
-          "https://us-central1-nft-cloud-functions.cloudfunctions.net/authors?author=73855012"
-        );
-        const data = await response.json();
-        // Filter items by author if authorId is provided, otherwise show first 8
-        const authorItems = authorId 
-          ? data.filter(item => item.authorId === parseInt(authorId))
-          : data.slice(0, 8);
-        setItems(authorItems);
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching author items:", error);
-        setLoading(false);
-      }
-    };
-
-    fetchAuthorItems();
-  }, [authorId]);
-
-  if (loading) {
+const AuthorItems = ({ nftCollection }) => {
+  if (!nftCollection || nftCollection.length === 0) {
     return (
       <div className="de_tab_content">
         <div className="tab-1">
           <div className="row">
-            {new Array(8).fill(0).map((_, index) => (
-              <div className="col-lg-3 col-md-6 col-sm-6 col-xs-12" key={index}>
-                <div className="nft__item">
-                  <div className="nft__item_wrap" style={{ height: "300px", background: "#f0f0f0" }}>
-                    Loading...
-                  </div>
-                </div>
-              </div>
-            ))}
+            <div className="col-lg-12 text-center">
+              <h4>No items found for this author</h4>
+            </div>
           </div>
         </div>
       </div>
@@ -52,15 +20,9 @@ const AuthorItems = () => {
     <div className="de_tab_content">
       <div className="tab-1">
         <div className="row">
-          {items.map((item) => (
+          {nftCollection.map((item) => (
             <div className="col-lg-3 col-md-6 col-sm-6 col-xs-12" key={item.id}>
               <div className="nft__item">
-                <div className="author_list_pp">
-                  <Link to={`/author/${item.authorId}`}>
-                    <img className="lazy" src={item.authorImage} alt="" />
-                    <i className="fa fa-check"></i>
-                  </Link>
-                </div>
                 <div className="nft__item_wrap">
                   <div className="nft__item_extra">
                     <div className="nft__item_buttons">
